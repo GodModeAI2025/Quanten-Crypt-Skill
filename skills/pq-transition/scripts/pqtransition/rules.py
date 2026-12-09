@@ -201,13 +201,6 @@ def _patterns(*items):
 
 
 # A match starts at a code token. Quoted parameters narrow the relevant API.
-_JS = _patterns(
-    ("classical-key", r"""\bgenerateKeyPair(?:Sync)?\s*\(\s*['"](?:rsa|rsa-pss|ec)['"]"""),
-    ("rsa-transport", r"\b(?:publicEncrypt|privateDecrypt)\s*\("),
-    ("classical-kex", r"""\b(?:createECDH|createDiffieHellman)\s*\(|\bgenerateKeyPair(?:Sync)?\s*\(\s*['"](?:x25519|x448|dh)['"]"""),
-    ("classical-signature", r"""\b(?:createSign|createVerify)\s*\(\s*['"]RSA[-\w]+['"]|\bgenerateKeyPair(?:Sync)?\s*\(\s*['"](?:ed25519|ed448|dsa)['"]"""),
-    ("pq-observed", r"""\bgenerateKeyPair(?:Sync)?\s*\(\s*['"]ml-(?:kem-(?:512|768|1024)|dsa-(?:44|65|87))['"]"""),
-)
 _GO_CURVE = r"tls\.(?:X25519|CurveP256|CurveP384|CurveP521)"
 _GO = _patterns(
     ("classical-key", r"\brsa\.GenerateKey\s*\("),
@@ -256,7 +249,6 @@ _RUST = _patterns(
     ("rsa-transport", r"\brsa::Oaep::new\b"),
 )
 _LANGUAGES = {
-    **dict.fromkeys((".js", ".cjs", ".mjs", ".ts", ".cts", ".mts", ".tsx", ".jsx"), _JS),
     **dict.fromkeys((".c", ".h", ".cc", ".cpp", ".hpp", ".m", ".mm"), _C),
     ".go": _GO, ".cs": _DOTNET, ".swift": _SWIFT, ".rs": _RUST,
 }
@@ -444,10 +436,8 @@ def detect(path: str, text: str, *, js_crypto=True):
     if kind == ".py":
         hits.update(_python(text))
     elif kind == "polyglot":
-        hits.update(polyglot.detect(path, text))
+        hits.update(polyglot.detect(path, text, js_crypto=js_crypto))
     elif kind in _LANGUAGES:
-        if js_crypto and _LANGUAGES[kind] is _JS:
-            hits.update(polyglot.detect(path, text))
         hits.update(_code(text, _LANGUAGES[kind], kind == ".swift",
                           PurePath(path).name == "Package.swift"))
     elif kind == "config":

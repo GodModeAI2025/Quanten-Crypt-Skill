@@ -54,7 +54,9 @@ python3 "$PQ" scan examples/openssl-service/after --baseline "$BASELINE" --fail-
 
 **Grenzen.** Der Scan gibt Dateipfade, Befundart und Position aus. Schlüsselcontainer werden über ihre Namen erfasst. Quelltextausschnitte und Schlüsselwerte erscheinen nicht im Bericht. Tests sind optional. Bei einem Quellscan werden typische Buildverzeichnisse, Abhängigkeitenverzeichnisse, Umgebungsdateien und symbolische Links übersprungen. Eine unlesbare oder über 1 MiB große relevante Datei erzeugt eine Prüflücke. Ausgelassene Dateitypen und Verzeichnisse erscheinen als Zähler. Dynamische Algorithmuswahl, Wrapper, eigene Manifestnamen und externe Dienste brauchen ergänzende Prüfung anhand der Anwendung.
 
-**Vergleich.** Version 1.1 erweitert den Prüfumfang und verwendet Regelversion 2. Für den Umstieg von Version 1.0 ist ein neues Ausgangsinventar erforderlich. Der Fingerabdruck bindet Regel und relativen Pfad an die getrimmte Fundzeile bzw. den semantischen Plist-Schlüssel. Doppelte Fundstellen werden gezählt. Zusätzliche Zeilen oberhalb eines Treffers ändern seine Zuordnung nicht. Umbenennungen oder Bearbeitungen einer Fundzeile können Abgänge und Zugänge erzeugen. Ein Abgang ist ein Prüfhinweis. Bei unvollständigem Inventar werden keine Abgänge behauptet. Als CI-Baseline einen geprüften, vertrauenswürdigen Bericht mit derselben Regelversion und derselben Testauswahl verwenden.
+**Vergleich.** Version 1.1.1 verwendet Regelversion 3. Die JavaScript- und TypeScript-Regeln berücksichtigen bei Node-Kryptoaufrufen den Import. Beim Umstieg von 1.0 oder 1.1.0 erstelle und prüfe eine neue Baseline auf demselben Quellstand. So kannst du Änderungen durch die Erkennung von späteren Projektänderungen unterscheiden.
+
+Der Fingerabdruck bindet Regel und relativen Pfad an die getrimmte Fundzeile bzw. den semantischen Plist-Schlüssel. Doppelte Fundstellen werden gezählt. Zusätzliche Zeilen oberhalb eines Treffers ändern seine Zuordnung nicht. Umbenennungen oder Bearbeitungen einer Fundzeile können Abgänge und Zugänge erzeugen. Ein Abgang ist ein Prüfhinweis. Bei unvollständigem Inventar werden keine Abgänge behauptet. Als CI-Baseline einen geprüften, vertrauenswürdigen Bericht mit derselben Regelversion und derselben Testauswahl verwenden.
 
 ## TLS an einem benannten Endpunkt prüfen
 
@@ -75,6 +77,8 @@ Der Prüfer sucht OpenSSL ab 3.5 im Suchpfad und auf dem Mac zusätzlich in den 
 | [SKILL.md](skills/pq-transition/SKILL.md) und [Leitfäden](skills/pq-transition/references/) | Auftrag, Lesemodus, Freigabe, Migration und Abnahme |
 | [inventory.py](skills/pq-transition/scripts/pqtransition/inventory.py) | Dateiauswahl, sicheres Einlesen, Abdeckung und Fingerabdrücke |
 | [rules.py](skills/pq-transition/scripts/pqtransition/rules.py) und [apple.py](skills/pq-transition/scripts/pqtransition/apple.py) | Befunde aus Quelltext, Konfiguration und Apple-Plists |
+| [polyglot.py](skills/pq-transition/scripts/pqtransition/polyglot.py) und [electron.py](skills/pq-transition/scripts/pqtransition/electron.py) | Sprachspezifische Aufrufe, Node- und Web-Crypto sowie Prozesszuordnung in Electron |
+| [asar.py](skills/pq-transition/scripts/pqtransition/asar.py) | Begrenztes Lesen gepackter Electron-Dateien |
 | [report.py](skills/pq-transition/scripts/pqtransition/report.py) | Baseline-Vergleich, CI-Entscheidung und Markdown-Bericht |
 | [tls.py](skills/pq-transition/scripts/pqtransition/tls.py) | OpenSSL-Auswahl, Identitätsprüfung und Auswertung des Handshakes |
 
