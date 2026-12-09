@@ -110,10 +110,44 @@ class InventoryCLI(unittest.TestCase):
             os.mkfifo(self.root / 'pipe.conf')
         self.assertEqual(self.report()['findings'], [])
 
+    def test_individual_source_file_and_coverage_by_language(self):
+        path = self.root / "Signer.java"
+        path.write_text('class Signer { void verify() { Signature.getInstance("SHA256withRSA"); } }')
+        result = subprocess.run([sys.executable, CLI, "scan", path, "--format", "json"],
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["coverage"]["languages"], {"Java": 1})
+        self.assertEqual(report["findings"][0]["rule"], "classical-signature")
+
+    def test_polyglot_project_coverage_and_real_call_sites(self):
+        samples = {
+            "export.php": '<?php openssl_public_encrypt($data, $wrapped, $pub, OPENSSL_PKCS1_OAEP_PADDING);',
+            "consumer.ts": 'globalThis.crypto.subtle.sign({name:"ECDSA", hash:"SHA-256"}, key, bytes);',
+            "Import.java": 'class Import { void read() { Cipher.getInstance(\n"RSA/ECB/OAEPPadding"); } }',
+            "archive.rb": "rsa = OpenSSL::PKey::RSA.new(pem)\nrsa.public_encrypt(data)",
+        }
+        for name, body in samples.items():
+            (self.root / name).write_text(body)
+        report = self.report('--fail-on', 'high', status=1)
+        self.assertEqual(report["coverage"]["languages"], {"PHP": 1, "TypeScript": 1, "Java": 1, "Ruby": 1})
+        expected = {"export.php": "rsa-transport", "consumer.ts": "classical-signature",
+                    "Import.java": "rsa-transport", "archive.rb": "rsa-transport"}
+        self.assertEqual({hit["path"]: hit["rule"] for hit in report["findings"]}, expected)
+        self.assertNotIn("electron", report)
+
     def test_empty_or_missing_input_is_inconclusive(self):
         self.assertFalse(self.report(status=2)['coverage']['complete'])
         self.root.rmdir()
         self.assertEqual(self.invoke().returncode, 2)
+
+    def test_untrusted_electron_entry_in_markdown(self):
+        manifest = {"main": "<unsafe>.js", "dependencies": {"electron": "38"}}
+        (self.root / "package.json").write_text(json.dumps(manifest))
+        result = self.invoke()
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("<unsafe>", result.stdout)
+        self.assertIn("unsafe", result.stdout)
 
     def test_untrusted_path_in_markdown(self):
         (self.root / '<x>|bad\nname.conf').write_text(PIN)

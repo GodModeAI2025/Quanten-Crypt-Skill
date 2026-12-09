@@ -36,6 +36,8 @@ def load_baseline(path, report):
                 or ("line" not in record or (line is not None and (type(line) is not int or line < 1)))):
             raise ValueError("Ungültiger Baseline-Eintrag. Vergleich abgebrochen.")
         item = dict(CATALOG[rule], rule=rule, path=path, line=line, fingerprint=fp)
+        if record.get("process") in ("main", "preload", "renderer", "unknown"):
+            item["process"] = record["process"]
         if "locator" in record:
             if not isinstance(record["locator"], str):
                 raise ValueError("Ungültiger Plist-Schlüssel in der Baseline.")
@@ -87,15 +89,26 @@ def markdown(report):
     rows = ["# PQ-Migrationsinventar", "",
             f"{coverage['scanned']} Projektdateien geprüft · {coverage['metadata_only']} Dateien über ihren Namen erfasst · {state}.",
             ""]
+    if coverage["languages"]:
+        counts = ", ".join(f"{name} ({count})" for name, count in coverage["languages"].items())
+        rows.extend(["Geprüfte Quellsprachen · " + counts, ""])
+    if "electron" in report:
+        labels = {"main": "Hauptprozess", "renderer": "Renderer", "preload": "Preload", "unknown": "Rolle offen"}
+        parts = [f"{labels.get(role, role)} ({count})" for role, count in report["electron"]["process_files"].items()]
+        rows.extend(["## Electron", "", "Dateien nach statischer Prozesszuordnung · " + (", ".join(parts) or "keine Zuordnung möglich"), ""])
+        if any(f["category"] == "Electron-Fensterisolation" for f in report["findings"]):
+            rows.extend(["Befunde zur Fensterisolation bewerten die Berechtigungen der Renderer. "
+                         "Für Schlüsselaustausch und Signaturen gelten die kryptografischen Befunde.", ""])
     if coverage["skipped"]:
         reasons = {"other": "weitere Dateitypen", "environment": "Umgebungsdateien", "tests": "Tests",
                    "generated": "generierte Dateien", "symlink": "symbolische Links",
-                   "excluded-directory": "ausgeschlossene Verzeichnisse", "special": "Spezialdateien"}
+                   "native": "native Module und Bytecode", "excluded-directory": "ausgeschlossene Verzeichnisse", "special": "Spezialdateien"}
         rows.extend(["Übersprungene Einträge · " + ", ".join(f"{reasons[k]} ({v})" for k, v in coverage["skipped"].items()), ""])
     if coverage["issues"]:
         rows.extend(["## Offene Prüflücken", ""])
         for issue in coverage["issues"]:
-            rows.append(f"- {code_label(issue['path'])} · {issue['reason']}")
+            entry = " · " + code_label(issue["entry"]) if issue.get("entry") else ""
+            rows.append(f"- {code_label(issue['path'])} · {issue['reason']}{entry}")
         rows.append("")
     findings = report["findings"]
     if findings:
@@ -104,7 +117,10 @@ def markdown(report):
         states = {"observed": "erfasst", "existing": "bekannt", "new": "neu"}
         ranks = {"info": "Info", "medium": "mittel", "high": "hoch"}
         for hit in findings:
-            rows.append(f"| {location(hit)} | {hit['rule']} | {ranks[hit['severity']]} | {hit['title']} | {states[hit['status']]} |")
+            place = location(hit)
+            if hit.get("process"):
+                place += " · " + labels[hit["process"]]
+            rows.append(f"| {place} | {hit['rule']} | {ranks[hit['severity']]} | {hit['title']} | {states[hit['status']]} |")
         rows.extend(["", "## Nächste Prüfung", ""])
         for rule in sorted({hit["rule"] for hit in findings}):
             rows.append(f"- **{rule}** · {CATALOG[rule]['action']}")

@@ -13,6 +13,8 @@ import warnings
 from bisect import bisect_left
 from pathlib import PurePath
 
+from . import polyglot
+
 
 def _rule(title, severity, category, action):
     return dict(title=title, severity=severity, category=category, action=action)
@@ -216,15 +218,6 @@ _GO = _patterns(
     ("legacy-cipher", r"\b(?:des\.(?:NewCipher|NewTripleDESCipher)|rc4\.NewCipher)\s*\("),
     ("pq-observed", r"\b(?:mlkem\.(?:GenerateKey|NewDecapsulationKey)(?:768|1024)\s*\(|tls\.X25519MLKEM768\b)"),
 )
-_JVM = _patterns(
-    ("classical-key", r'\bKeyPairGenerator\.getInstance\s*\(\s*"(?i:RSA|EC)"'),
-    ("rsa-transport", r'\bCipher\.getInstance\s*\(\s*"(?i:RSA(?:/[^"]+)?)"'),
-    ("classical-kex", r'\bKeyAgreement\.getInstance\s*\(\s*"(?i:DH|ECDH|X25519|X448|XDH)"'),
-    ("classical-signature", r'\bSignature\.getInstance\s*\(\s*"(?i:SHA[\w-]*with(?:RSA[\w/-]*|ECDSA|DSA)|EdDSA|Ed25519|Ed448|RSASSA-PSS)"'),
-    ("weak-signature-hash", r'\bSignature\.getInstance\s*\(\s*"(?i:(?:SHA-?1|MD5)with(?:RSA|DSA|ECDSA))"'),
-    ("legacy-cipher", r'\bCipher\.getInstance\s*\(\s*"(?i:DES|DESede|RC4)(?:/[^"]+)?"'),
-    ("pq-observed", r'\b(?:Signature|KEM|KeyPairGenerator)\.getInstance\s*\(\s*"(?i:ML-KEM(?:-(?:512|768|1024))?|ML-DSA(?:-(?:44|65|87))?|SLH-DSA(?:-[\w-]+)?)"'),
-)
 _DOTNET = _patterns(
     ("classical-key", r"\bRSA\.Create\s*\("),
     ("rsa-transport", r"\bRSAEncryptionPadding\.(?:OaepSHA(?:1|256|384|512)|Pkcs1)\b"),
@@ -264,7 +257,6 @@ _RUST = _patterns(
 )
 _LANGUAGES = {
     **dict.fromkeys((".js", ".cjs", ".mjs", ".ts", ".cts", ".mts", ".tsx", ".jsx"), _JS),
-    **dict.fromkeys((".java", ".kt", ".kts"), _JVM),
     **dict.fromkeys((".c", ".h", ".cc", ".cpp", ".hpp", ".m", ".mm"), _C),
     ".go": _GO, ".cs": _DOTNET, ".swift": _SWIFT, ".rs": _RUST,
 }
@@ -420,6 +412,8 @@ def _kind(path):
     file = PurePath(path)
     name = file.name.casefold()
     suffix = file.suffix.casefold()
+    if polyglot.supports(path):
+        return "polyglot"
     if suffix == ".py" or suffix in _LANGUAGES:
         return suffix
     if (suffix in {".conf", ".cnf", ".cfg"} or name in {"sshd_config", "ssh_config"}
@@ -436,7 +430,7 @@ def supports(path: str) -> bool:
     return _kind(path) is not None
 
 
-def detect(path: str, text: str):
+def detect(path: str, text: str, *, js_crypto=True):
     """Return unique (rule ID, 1-based line) pairs ordered by location."""
     kind = _kind(path)
     hits = set()
@@ -449,7 +443,11 @@ def detect(path: str, text: str):
                 hits.add(("private-key" if match[1] else "certificate", number))
     if kind == ".py":
         hits.update(_python(text))
+    elif kind == "polyglot":
+        hits.update(polyglot.detect(path, text))
     elif kind in _LANGUAGES:
+        if js_crypto and _LANGUAGES[kind] is _JS:
+            hits.update(polyglot.detect(path, text))
         hits.update(_code(text, _LANGUAGES[kind], kind == ".swift",
                           PurePath(path).name == "Package.swift"))
     elif kind == "config":

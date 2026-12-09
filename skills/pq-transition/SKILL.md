@@ -19,6 +19,8 @@ python3 scripts/pq.py scan "$REPO" --format json
 
 Prüfe bei einer vorliegenden JSON-Baseline mit `--baseline "$BASELINE"` auf Veränderungen. Ein verschwundener Treffer kann durch eine Umbenennung oder fehlende Abdeckung entstehen. Nenne gescannte und ausgelassene Eingaben. Verfolge Konfigurations- und Bibliothekshinweise bis zur realen Nutzung. Übernimm bei Schlüsselfunden nur Materialtyp und Fundort.
 
+Für Electron kann das Ziel auch eine ausdrücklich benannte lokale `.app` oder `app.asar` sein. Folge dem [Electron-Leitfaden](references/electron.md) vom Main-Einstieg über Preload und IPC bis zum Renderer. Bewerte je Datenweg Schlüsselablage, Kryptoverfahren, Netzwerkclient und offene Nachweise. Ordne Prozessisolation und Update-Signaturen ihren eigenen Schutzzielen zu.
+
 Untersuche pro Datenweg Schlüsselaustausch, Schlüsselschutz und Signaturen. Priorisiere nach Schutzdauer der Daten, Möglichkeit einer heutigen Aufzeichnung, Migrationsdauer und Abhängigkeiten. Bei einem neuen Projekt gehe von den bekannten Gegenstellen, Speicherdauern und Plattformvorgaben aus. Ein Eintrag in einer Gruppenliste belegt die Konfiguration. Die tatsächlich gewählte Gruppe braucht einen Handshake an einem eigens beauftragten Endpunkt.
 
 ## 2. Vorschläge vorlegen und Auswahl abwarten

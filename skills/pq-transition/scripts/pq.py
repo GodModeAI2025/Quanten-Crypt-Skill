@@ -12,7 +12,7 @@ def main():
     parser = argparse.ArgumentParser(description="Lokales PQ-Migrationsinventar und TLS-Nachweis")
     commands = parser.add_subparsers(dest="command", required=True)
     scanner = commands.add_parser("scan", help="Quellbaum inventarisieren")
-    scanner.add_argument("root", type=Path, help="Projektverzeichnis")
+    scanner.add_argument("root", type=Path, help="Projektverzeichnis, Quelldatei, macOS-.app oder ASAR-Archiv")
     scanner.add_argument("--format", choices=("markdown", "json"), default="markdown")
     scanner.add_argument("--baseline", type=Path, help="JSON-Inventar desselben Projekts und Prüfumfangs")
     scanner.add_argument("--fail-on", choices=("medium", "high"), help="CI-Schwelle, mit Baseline nur für neue Befunde")
