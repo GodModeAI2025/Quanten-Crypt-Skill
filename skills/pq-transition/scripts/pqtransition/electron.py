@@ -301,12 +301,16 @@ def _calls(values, lines, pairs, bindings):
     """Enumerate short member paths ending in calls. Longer/dynamic paths stay open."""
     found = set()
     window_used = False
-    hidden = _shadow_ranges(values, pairs, set(bindings) | {"window", "self", "globalThis", "crypto"})
+    hidden = _shadow_ranges(values, pairs, set(bindings) | {"window", "self", "globalThis", "crypto", "require"})
     for i, head in enumerate(values):
         if not head.isidentifier() or (i and values[i - 1] in {".", "?."}):
             continue
         props = []
         j = i + 1
+        family, symbol = bindings.get(head, ("", ""))
+        if head == "require" and values[j:j + 3] in (["(", "'crypto", ")"], ["(", "'node:crypto", ")"]):
+            family, symbol = "crypto", "*"
+            j += 3
         while len(props) < 4 and j + 1 < len(values) and values[j] in {".", "?."} and values[j + 1].isidentifier():
             props.append(values[j + 1])
             j += 2
@@ -314,7 +318,6 @@ def _calls(values, lines, pairs, bindings):
             continue
         if bisect_right(hidden.get(head, ()), i) % 2:
             continue
-        family, symbol = bindings.get(head, ("", ""))
         path = props if symbol == "*" else [symbol, *props]
         if family == "electron" and path == ["BrowserWindow"] and i and values[i - 1] == "new":
             window_used = True
@@ -335,6 +338,16 @@ def _calls(values, lines, pairs, bindings):
                 rule = "electron-rsa-transport"
             elif method in {"createECDH", "createDiffieHellman"}:
                 rule = "electron-classical-kex"
+            elif method in {"generateKeyPair", "generateKeyPairSync"}:
+                algorithm = _algorithm(values, pairs, j, method)
+                if algorithm in {"RSA", "RSA-PSS", "EC"}:
+                    rule = "classical-key"
+                elif algorithm in {"DH", "X25519", "X448"}:
+                    rule = "electron-classical-kex"
+                elif algorithm in {"DSA", "ED25519", "ED448"}:
+                    rule = "electron-classical-signature"
+                elif re.fullmatch(r"ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))", algorithm):
+                    rule = "pq-observed"
             elif method in {"createSign", "createVerify"} and re.fullmatch(r"RSA-SHA(?:1|224|256|384|512)", _algorithm(values, pairs, j, method)):
                 rule = "electron-classical-signature"
         else:
@@ -366,7 +379,8 @@ def inspect_source(path: str, text: str, package=None):
 
 
 _GENERIC = {"electron-rsa-transport": "rsa-transport", "electron-classical-kex": "classical-kex",
-            "electron-classical-signature": "classical-signature"}
+            "electron-classical-signature": "classical-signature", "classical-key": "classical-key",
+            "pq-observed": "pq-observed"}
 
 
 def crypto_observations(text: str):

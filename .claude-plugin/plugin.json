@@ -1,7 +1,7 @@
 {
   "name": "pq-transition",
   "description": "Kryptografie inventarisieren, Datenwege priorisieren und eine Post-Quanten-Migration mit Tests belegen.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "PQ Transition"
   },

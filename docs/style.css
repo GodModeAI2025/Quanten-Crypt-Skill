@@ -120,6 +120,8 @@ footer { background: var(--night-deep); color: #ebf5f2; border-top: 1px solid #2
 @media (max-width: 42rem) {
   :root { --page-gutter: 1.2rem; }
   .bar, .footer-inner { min-height: 4.15rem; gap: .5rem; }
+  .footer-inner, .footer-links { flex-wrap: wrap; }
+  .footer-inner { padding-block: .9rem; }
   .bar nav { gap: .95rem; }
   .bar nav a { font-size: .84rem; }
   .brand { font-size: 1.03rem; gap: .55rem; }

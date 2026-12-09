@@ -71,8 +71,8 @@ class RulesTests(unittest.TestCase):
             ("key.go", "return rsa.EncryptOAEP(h, random, pub, key, nil)", "rsa-transport"),
             ("sign.go", "sig := ed25519.Sign(private, data)", "classical-signature"),
             ("swap.go", "k, err := ecdh.X25519().GenerateKey(rand.Reader)", "classical-kex"),
-            ("key.ts", "const key = crypto.publicEncrypt(opts, payload);", "rsa-transport"),
-            ("s.mjs", "crypto.createSign('RSA-SHA256');", "classical-signature"),
+            ("key.ts", "const key = require('node:crypto').publicEncrypt(opts, payload);", "rsa-transport"),
+            ("s.mjs", "import crypto from 'node:crypto'; crypto.createSign('RSA-SHA256');", "classical-signature"),
             ("c.java", 'Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");', "rsa-transport"),
             ("k.java", 'KeyAgreement.getInstance("X25519");', "classical-kex"),
             ("s.cs", "var sig = rsa.SignData(bytes, hash, RSASignaturePadding.Pss);", "classical-signature"),
@@ -125,12 +125,13 @@ class RulesTests(unittest.TestCase):
 
     def test_comments_string_literals_and_docs(self):
         self.assert_hits("crypto.js", """
+            const crypto = require("node:crypto");
             const howto = "crypto.publicEncrypt(opts, payload)";
             // crypto.publicEncrypt(opts, payload);
             /* crypto.publicEncrypt(opts, payload);
                crypto.publicEncrypt(opts, payload); */
             const url = "https://example.test"; crypto.publicEncrypt(opts, payload);
-        """, [("rsa-transport", 5)])
+        """, [("rsa-transport", 6)])
         self.assert_hits("README.md", "`crypto.publicEncrypt(opts, payload)`", [])
 
     def test_private_key_label_without_content(self):

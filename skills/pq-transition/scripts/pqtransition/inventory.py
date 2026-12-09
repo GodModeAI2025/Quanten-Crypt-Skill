@@ -12,7 +12,7 @@ from .rules import RULES, detect, supports
 
 MAX_BYTES = 1024 * 1024
 # Increment with detection, scope or fingerprint changes that invalidate old baselines.
-POLICY = "2"
+POLICY = "3"
 ARCHIVE_BUDGET = 64 * 1024 * 1024
 LANGUAGES = {
     extension: name for name, extensions in {

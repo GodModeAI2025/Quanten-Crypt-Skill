@@ -55,6 +55,25 @@ class InventoryCLI(unittest.TestCase):
         after = self.report(*args)
         self.assertEqual([x['line'] for x in after['absent']], [1])
 
+    def test_js_gate_requires_crypto_binding_and_keeps_real_key_generation(self):
+        source = self.root / 'entry.ts'
+        decoy = ('const designTool = {publicEncrypt(text: string) { return text; }};\n'
+                 'designTool.publicEncrypt("sample");\n')
+        for desktop in (False, True):
+            with self.subTest(electron=desktop):
+                if desktop:
+                    (self.root / 'package.json').write_text('{"main":"entry.ts","devDependencies":{"electron":"42"}}')
+                source.write_text(decoy)
+                self.assertEqual(self.report('--fail-on', 'high')['findings'], [])
+                source.write_text(decoy + "import {generateKeyPairSync as make} from 'node:crypto';\n"
+                                  "require('crypto').publicEncrypt(key, data);\n"
+                                  "make('rsa');\nmake('ed25519');\nmake('x25519');\nmake('ml-dsa-65');")
+                prefix = "electron-" if desktop else ""
+                expected = [(prefix + "rsa-transport", 4), ("classical-key", 5),
+                            (prefix + "classical-signature", 6), (prefix + "classical-kex", 7), ("pq-observed", 8)]
+                report = self.report('--fail-on', 'high', status=1)
+                self.assertEqual([(h['rule'], h['line']) for h in report['findings']], expected)
+
     def test_baseline_cannot_suppress_another_files_findings(self):
         (self.root / 'a.conf').write_text(PIN)
         self.baseline.write_text(json.dumps(self.report()))

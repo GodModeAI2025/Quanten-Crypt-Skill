@@ -27,7 +27,7 @@ _LEX = {
 
 
 def supports(path):
-    return PurePath(path).suffix.lower() in _PHP | _JVM | {".rb"}
+    return PurePath(path).suffix.lower() in _PHP | _JVM | _JS | {".rb"}
 
 
 def _literal_end(text, start, opening):
@@ -229,10 +229,10 @@ def _ruby(words, lines):
                 yield "weak-signature-hash", lines[i]
 
 
-def detect(path, text):
+def detect(path, text, *, js_crypto=True):
     suffix = PurePath(path).suffix.lower()
     if suffix in _JS:
-        return crypto_observations(text)
+        return crypto_observations(text) if js_crypto else []
     if not supports(path):
         return []
     if suffix in _PHP:
