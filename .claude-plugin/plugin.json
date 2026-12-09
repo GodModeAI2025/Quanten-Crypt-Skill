@@ -1,0 +1,12 @@
+{
+  "name": "pq-transition",
+  "description": "Kryptografie inventarisieren, Datenwege priorisieren und eine Post-Quanten-Migration mit Tests belegen.",
+  "version": "1.0.0",
+  "author": {
+    "name": "PQ Transition"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://godmodeai2025.github.io/Quanten-Crypt-Skill/",
+  "repository": "https://github.com/GodModeAI2025/Quanten-Crypt-Skill",
+  "icon": "./docs/assets/pq-mark.png"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "PQ Transition"
+  short_description: "Kryptografie prüfen und Änderungen zur Freigabe vorlegen"
+  default_prompt: "Prüfe dieses Projekt lesend mit $pq-transition und lege mir priorisierte, nummerierte Änderungsvorschläge zur Auswahl vor."

@@ -1,0 +1,21 @@
+name: Test PQ Transition
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [macos-26, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/package_skill.py --check
+      - run: PQ_TRANSITION_TEST_TLS_LOCAL=1 python3 -B -m unittest discover -s tests -v
+      - if: runner.os == 'macOS'
+        run: xcrun swift skills/pq-transition/assets/macos/verify-signatures.swift

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f17">
+  <meta name="description" content="PQ Transition inventarisiert die Kryptografie deines Projekts und legt prüfbare Migrationsvorschläge vor. Du entscheidest, welche Änderungen der Agent umsetzt.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="PQ Transition · Post-Quanten-Migration">
+  <meta property="og:description" content="Ein lokales Kryptografie-Inventar, prüfbare Vorschläge und Änderungen nach deiner Freigabe. Ein deutschsprachiger Agenten-Skill für Codex und Claude Code.">
+  <meta property="og:url" content="https://godmodeai2025.github.io/Quanten-Crypt-Skill/">
+  <meta property="og:image" content="https://godmodeai2025.github.io/Quanten-Crypt-Skill/assets/phase-field.webp">
+  <meta property="og:image:alt" content="Abstrakte Faserskulptur in eisigem Türkis auf dunklem Grund">
+  <link rel="icon" type="image/png" href="./assets/pq-mark.png">
+  <title>PQ Transition · Post-Quanten-Migration</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="masthead">
+    <div class="frame bar">
+      <a class="brand" href="#inhalt" aria-label="PQ Transition, zum Seitenanfang">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        PQ Transition
+      </a>
+      <nav aria-label="Seitennavigation">
+        <a href="#ablauf">Ablauf</a>
+        <a href="#mac">macOS</a>
+        <a href="#installation">Installation</a>
+      </nav>
+    </div>
+  </header>
+  <main id="inhalt">
+    <section class="hero" aria-labelledby="titel">
+      <img class="field" src="./assets/phase-field.webp" alt="" fetchpriority="high">
+      <div class="frame hero-inner">
+        <p class="eyebrow"><span class="rule" aria-hidden="true"></span>Agenten-Skill für Codex &amp; Claude Code</p>
+        <h1 id="titel">Post-Quanten-<br><em>Migration.</em></h1>
+        <p class="hero-copy">Finde heraus, wo dein Projekt klassische Kryptografie nutzt. PQ Transition schlägt konkrete Änderungen vor. Du entscheidest, welche der Agent umsetzt.</p>
+        <div class="actions">
+          <a class="button primary" href="./pq-transition-skill.zip" download><span class="download-icon" aria-hidden="true"></span>Skill herunterladen</a>
+          <a class="button secondary" href="https://github.com/GodModeAI2025/Quanten-Crypt-Skill">Quellcode auf GitHub</a>
+        </div>
+      </div>
+    </section>
+    <div class="spec-band">
+      <dl class="frame specs">
+        <div><dt>Scanner</dt><dd>Lokal · Python 3.9+</dd></div>
+        <div><dt>Berichte</dt><dd>Markdown &amp; JSON</dd></div>
+        <div><dt>Lizenz</dt><dd>Apache 2.0</dd></div>
+      </dl>
+    </div>
+
+    <section class="demo-section" id="ablauf" aria-labelledby="demo-titel">
+      <div class="frame demo-layout">
+        <div class="intro">
+          <p class="eyebrow"><span class="rule" aria-hidden="true"></span>Der Ablauf im Beispiel</p>
+          <h2 id="demo-titel">Ein Archivdienst wechselt die TLS-Gruppe.</h2>
+          <p>Der erste Durchlauf liest das Projekt. Jeder Vorschlag nennt Fundstelle, betroffene Dateien, Auswirkungen, Prüfung und Rücknahmeweg. Erst deine ausdrückliche Auswahl gibt den Umbau frei.</p>
+          <a class="text-link" href="https://github.com/GodModeAI2025/Quanten-Crypt-Skill/tree/main/examples/openssl-service">Ausführbares Beispiel auf GitHub</a>
+        </div>
+
+        <div class="demo" data-demo>
+          <div class="window-head"><span class="terminal-sign" aria-hidden="true">&gt;_</span><span>Archivdienst</span><span class="window-mode">Beispieldaten</span></div>
+          <div class="tab-slot"></div>
+          <div class="scene" id="demo-befund" data-tab="Befund">
+            <h3>Eine rein klassische Gruppenliste</h3>
+            <div class="codebox"><span class="code-path">tls.cnf · Zeile 12</span><code>Groups = <b>X25519</b></code></div>
+            <p><code>classical-groups</code> – der Scanner findet eine explizite Beschränkung in der Konfiguration. Die tatsächlich ausgehandelte Gruppe lässt sich mit einem Handshake prüfen.</p>
+          </div>
+          <div class="scene" id="demo-vorschlag" data-tab="Vorschlag">
+            <h3>Vorschlag 1 · Hybridgruppe ergänzen</h3>
+            <div class="codebox"><span class="code-path">tls.cnf · geplante Gruppenliste</span><code>Groups = <b>X25519MLKEM768</b>:X25519</code></div>
+            <p>Der Archivdienst kann die Hybridgruppe anbieten. Klassische Clients behalten X25519. Zwei lokale Clientprofile prüfen beide Wege. Für die Rücknahme wird die frühere Gruppenliste wiederhergestellt.</p>
+          </div>
+          <div class="scene" id="demo-freigabe" data-tab="Freigabe">
+            <h3>Du gibst den Umfang frei</h3>
+            <blockquote>„Nur Vorschlag 1 umsetzen und lokal testen.“</blockquote>
+            <p>Die Auswahl umfasst die Gruppenliste und den lokalen Test. Eine Änderung am produktiven Proxy benötigt einen eigenen Vorschlag und deine erneute Freigabe.</p>
+          </div>
+          <div class="scene" id="demo-nachweis" data-tab="Nachweis">
+            <h3>Zwei nachgewiesene Verbindungen</h3>
+            <div class="codebox"><span class="code-path">TLS 1.3 · authentisierte Testverbindungen</span><code>Hybrides Angebot   <b>X25519MLKEM768</b><br>Klassisches Angebot   <b>X25519</b></code></div>
+            <p>Der Test startet denselben lokalen OpenSSL-Dienst mit der neuen Konfiguration. Er prüft die Identität des Endpunkts und die ausgehandelte Gruppe für jedes Clientangebot.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mac-section" id="mac" aria-labelledby="mac-titel">
+      <div class="frame mac-grid">
+        <div>
+          <p class="eyebrow"><span class="rule" aria-hidden="true"></span>Apple-Plattform</p>
+          <h2 id="mac-titel">Was in deiner<br> Mac-App steckt.</h2>
+          <a class="text-link" href="https://github.com/GodModeAI2025/Quanten-Crypt-Skill/blob/main/skills/pq-transition/references/macos.md">Leitfaden für macOS-Projekte</a>
+        </div>
+        <dl class="capabilities">
+          <div><dt>CryptoKit &amp; Security.framework</dt><dd>Das Inventar ordnet erkannte API-Aufrufe ihrer Rolle zu. Ein mitgelieferter Swift-Test prüft auf macOS 26 mit passendem SDK den Leserwechsel von P-256 zu ML-DSA-65.</dd></div>
+          <div><dt>Xcode &amp; Info.plist</dt><dd>Der Scanner erfasst ATS-Ausnahmen in unterstützten XML- und Binär-Plists. Im Bericht lässt sich die betroffene Domain bis zum Schlüsselpfad zurückverfolgen.</dd></div>
+          <div><dt>TLS &amp; URLSession</dt><dd>Ein OpenSSL-Handshake belegt den Transport dieses Clients. Für URLSession sieht der Leitfaden zusätzlich einen Test über den tatsächlichen Einstiegspunkt der App vor.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="install" id="installation" aria-labelledby="install-titel">
+      <div class="frame install-grid">
+        <div>
+          <p class="eyebrow"><span class="rule" aria-hidden="true"></span>Installation</p>
+          <h2 id="install-titel">Im eigenen<br> Projekt starten.</h2>
+          <a class="button primary" href="./pq-transition-skill.zip" download><span class="download-icon" aria-hidden="true"></span>Skill herunterladen</a>
+        </div>
+        <div class="install-steps">
+          <p>Entpacke das ZIP und lege den Ordner <code>pq-transition</code> im Skill-Verzeichnis des gewünschten Projekts ab.</p>
+          <dl class="paths"><div><dt>Codex</dt><dd><code>.agents/skills/</code></dd></div><div><dt>Claude Code</dt><dd><code>.claude/skills/</code></dd></div></dl>
+          <p class="prompt-label">Erster Auftrag im Chat</p>
+          <blockquote>„Prüfe dieses Projekt lesend auf Post-Quanten-Migrationsbedarf und schlage mir die nächsten Änderungen vor.“</blockquote>
+          <a class="text-link" href="https://github.com/GodModeAI2025/Quanten-Crypt-Skill#auf-dem-mac-starten">Installation und CLI-Aufrufe im README</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="frame footer-inner">
+      <span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>PQ Transition</span>
+      <div class="footer-links"><a href="https://github.com/GodModeAI2025/Quanten-Crypt-Skill">GitHub</a><a href="https://github.com/GodModeAI2025/Quanten-Crypt-Skill/blob/main/LICENSE">Apache-2.0</a></div>
+    </div>
+  </footer>
+</body>
+</html>

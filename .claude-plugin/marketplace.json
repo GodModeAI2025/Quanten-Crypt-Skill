@@ -1,0 +1,16 @@
+{
+  "name": "pq-transition-local",
+  "owner": {
+    "name": "PQ Transition"
+  },
+  "plugins": [
+    {
+      "name": "pq-transition",
+      "source": "./",
+      "description": "Agenten-Skill und lokale Werkzeuge für die Post-Quanten-Migration."
+    }
+  ],
+  "metadata": {
+    "description": "PQ Transition für Claude Code, verfügbar über GitHub und als lokaler Marketplace."
+  }
+}

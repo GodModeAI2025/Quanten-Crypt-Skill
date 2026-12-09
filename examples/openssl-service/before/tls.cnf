@@ -1,0 +1,12 @@
+openssl_conf = init
+config_diagnostics = 1
+
+[init]
+ssl_conf = services
+
+[services]
+archive_api = transport
+
+[transport]
+MinProtocol = TLSv1.3
+Groups = X25519
