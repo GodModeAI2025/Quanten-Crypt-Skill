@@ -93,6 +93,6 @@ Die zweite Variante startet lokale TLS-Testserver mit kurzlebigen Zertifikaten. 
 
 ## Lizenz und Herkunft
 
-PQ Transition wird unter der Apache License, Version 2.0, veröffentlicht. Der vollständige Lizenztext liegt im Repository und im Skill-ZIP. [Lizenztext](LICENSE)
+Privates Forschungs- und Schulungsprojekt. PQ Transition steht unter der [MIT-Lizenz](LICENSE). Der vollständige Lizenztext liegt auch im Skill-ZIP.
 
 Die Idee eines agentengestützten PQC-Migrationsskills stammt aus [DrCintas/quantum-safe](https://github.com/DrCintas/quantum-safe). Code, Erkennungsregeln, Leitfäden, Beispiele und Tests in diesem Projekt wurden eigenständig entwickelt.

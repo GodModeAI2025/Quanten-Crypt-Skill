@@ -1,6 +1,6 @@
 ---
 name: pq-transition
-license: Apache-2.0
+license: MIT
 description: Prüfe Projekte lesend auf Post-Quanten-Migrationsbedarf, lege nummerierte Änderungen vor und setze ausschließlich ausdrücklich freigegebene Vorschläge um. Für Kryptografie-Inventar, hybrides TLS, Schlüsselschutz und Signaturen.
 ---
 
